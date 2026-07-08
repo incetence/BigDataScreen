@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据中心监控大屏</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/vendor/echarts/echarts.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="screen">
+      <header class="topbar">
+        <section>
+          <p class="eyebrow">Data Center Screen</p>
+          <h1>数据中心运行态势</h1>
+        </section>
+        <section class="toolbar" aria-label="Dashboard controls">
+          <label>
+            趋势指标
+            <select id="metricSelect">
+              <option value="cpu_usage">CPU 使用率</option>
+              <option value="cpu_wait">CPU IO 等待</option>
+              <option value="mem_used">内存占用</option>
+              <option value="net_in">网络入站</option>
+              <option value="net_out">网络出站</option>
+              <option value="sda_util">磁盘 A 使用率</option>
+              <option value="sdb_util">磁盘 B 使用率</option>
+              <option value="sdc_util">磁盘 C 使用率</option>
+              <option value="sdd_util">磁盘 D 使用率</option>
+              <option value="sde_util">磁盘 E 使用率</option>
+            </select>
+          </label>
+          <label>
+            主机
+            <select id="hostSelect">
+              <option value="all">全部主机</option>
+            </select>
+          </label>
+          <button id="refreshButton" type="button" title="刷新">刷新</button>
+        </section>
+      </header>
+
+      <section class="status-line" id="statusLine">等待数据加载</section>
+
+      <section class="kpi-grid" aria-label="Overview">
+        <article class="kpi">
+          <span>主机数</span>
+          <strong id="hostCount">--</strong>
+        </article>
+        <article class="kpi">
+          <span>指标数</span>
+          <strong id="metricCount">--</strong>
+        </article>
+        <article class="kpi">
+          <span>采样量</span>
+          <strong id="sampleCount">--</strong>
+        </article>
+        <article class="kpi accent">
+          <span>风险主机</span>
+          <strong id="alertHostCount">--</strong>
+        </article>
+        <article class="kpi">
+          <span>平均 CPU</span>
+          <strong id="avgCpuUsage">--</strong>
+        </article>
+        <article class="kpi">
+          <span>最大磁盘</span>
+          <strong id="maxDiskUtil">--</strong>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <section class="panel trend-panel">
+          <div class="panel-head">
+            <h2>指标趋势</h2>
+            <span id="trendMeta">--</span>
+          </div>
+          <div class="chart" id="trendChart"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>机房分布</h2>
+            <span>按位置统计</span>
+          </div>
+          <div class="chart" id="locationChart"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>硬件型号</h2>
+            <span>设备占比</span>
+          </div>
+          <div class="chart" id="modelChart"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>磁盘压力 Top 10</h2>
+            <span>最大使用率</span>
+          </div>
+          <div class="chart" id="diskChart"></div>
+        </section>
+
+        <section class="panel wide-panel">
+          <div class="panel-head">
+            <h2>主机运行明细</h2>
+            <span id="tableMeta">--</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>主机</th>
+                  <th>负责人</th>
+                  <th>型号</th>
+                  <th>位置</th>
+                  <th>CPU</th>
+                  <th>内存 MB</th>
+                  <th>磁盘峰值</th>
+                </tr>
+              </thead>
+              <tbody id="hostTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
