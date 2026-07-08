@@ -34,14 +34,14 @@ async function fetchOverview(pool) {
       (SELECT COUNT(*) FROM tsar_detail) AS sampleCount,
       (SELECT DATE_FORMAT(MIN(collected_at), '%Y-%m-%d %H:%i:%s') FROM tsar_detail) AS startTime,
       (SELECT DATE_FORMAT(MAX(collected_at), '%Y-%m-%d %H:%i:%s') FROM tsar_detail) AS endTime,
-      (SELECT ROUND(AVG(value), 2) FROM tsar_detail WHERE mod = 'cpu_usage') AS avgCpuUsage,
-      (SELECT ROUND(AVG(value), 2) FROM tsar_detail WHERE mod = 'mem_used') AS avgMemUsed,
+      (SELECT ROUND(AVG(value), 2) FROM tsar_detail WHERE \`mod\` = 'cpu_usage') AS avgCpuUsage,
+      (SELECT ROUND(AVG(value), 2) FROM tsar_detail WHERE \`mod\` = 'mem_used') AS avgMemUsed,
       (SELECT ROUND(MAX(value), 2) FROM tsar_detail WHERE tag = 'disk_util_percent') AS maxDiskUtil,
       (
         SELECT COUNT(*) FROM (
           SELECT
             hostid,
-            AVG(CASE WHEN mod = 'cpu_usage' THEN value END) AS cpuUsage,
+            AVG(CASE WHEN \`mod\` = 'cpu_usage' THEN value END) AS cpuUsage,
             MAX(CASE WHEN tag = 'disk_util_percent' THEN value END) AS diskUtil
           FROM tsar_detail
           GROUP BY hostid
@@ -63,7 +63,7 @@ async function fetchTrend(pool, input = {}) {
        DATE_FORMAT(collected_at, '%m-%d %H:%i') AS label,
        ROUND(AVG(value), 2) AS value
      FROM tsar_detail
-     WHERE mod = ? AND (? = 'all' OR hostid = ?)
+     WHERE \`mod\` = ? AND (? = 'all' OR hostid = ?)
      GROUP BY ts, collected_at
      ORDER BY ts`,
     [metric, hostid, hostid],
@@ -87,9 +87,9 @@ async function fetchHosts(pool) {
       h.model,
       h.location1,
       h.location2,
-      ROUND(AVG(CASE WHEN t.mod = 'cpu_usage' THEN t.value END), 2) AS cpuUsage,
-      ROUND(AVG(CASE WHEN t.mod = 'mem_used' THEN t.value END), 2) AS memUsed,
-      ROUND(AVG(CASE WHEN t.mod = 'net_in' THEN t.value END), 2) AS netIn,
+      ROUND(AVG(CASE WHEN t.\`mod\` = 'cpu_usage' THEN t.value END), 2) AS cpuUsage,
+      ROUND(AVG(CASE WHEN t.\`mod\` = 'mem_used' THEN t.value END), 2) AS memUsed,
+      ROUND(AVG(CASE WHEN t.\`mod\` = 'net_in' THEN t.value END), 2) AS netIn,
       ROUND(MAX(CASE WHEN t.tag = 'disk_util_percent' THEN t.value END), 2) AS maxDiskUtil
     FROM host_detail h
     LEFT JOIN tsar_detail t ON t.hostid = h.hostid
@@ -121,13 +121,13 @@ async function fetchDistributions(pool) {
   const [metricTags] = await pool.query(`
     SELECT
       m.tag AS name,
-      m.type,
+      m.\`type\`,
       ROUND(AVG(t.value), 2) AS value,
       COUNT(t.id) AS sampleCount
     FROM mod_detail m
-    LEFT JOIN tsar_detail t ON t.mod = m.mod
-    GROUP BY m.tag, m.type
-    ORDER BY m.type, m.tag
+    LEFT JOIN tsar_detail t ON t.\`mod\` = m.\`mod\`
+    GROUP BY m.tag, m.\`type\`
+    ORDER BY m.\`type\`, m.tag
   `);
 
   return { locations, models, metricTags };

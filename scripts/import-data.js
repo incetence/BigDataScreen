@@ -41,10 +41,10 @@ async function importHosts(pool) {
 async function importMods(pool) {
   const rows = readDatFile(projectPath('mod_detail.dat')).rows.map(normalizeMod);
   await pool.query(
-    `INSERT INTO mod_detail (mod, type, description, unit, tag)
+    `INSERT INTO mod_detail (\`mod\`, \`type\`, description, unit, tag)
      VALUES ?
      ON DUPLICATE KEY UPDATE
-       type = VALUES(type),
+       \`type\` = VALUES(\`type\`),
        description = VALUES(description),
        unit = VALUES(unit),
        tag = VALUES(tag)`,
@@ -60,7 +60,7 @@ async function importTsar(pool, filename) {
   for (let offset = 0; offset < rows.length; offset += 1000) {
     const chunk = rows.slice(offset, offset + 1000);
     await pool.query(
-      `INSERT INTO tsar_detail (ts, collected_at, hostid, type, mod, value, tag)
+      `INSERT INTO tsar_detail (ts, collected_at, hostid, \`type\`, \`mod\`, value, tag)
        VALUES ?
        ON DUPLICATE KEY UPDATE
          collected_at = VALUES(collected_at),
